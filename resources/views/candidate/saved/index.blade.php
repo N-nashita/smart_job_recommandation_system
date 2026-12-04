@@ -33,6 +33,11 @@
                 </span>
             @endif
         </div>
+        @if (!is_null($job->risk_score))
+            <span class="jc-risk {{ $job->risk_level ?? 'low' }}">Fake risk score: {{ $job->risk_score }}%</span>
+        @else
+            <span class="jc-risk checking">Fake risk score: checking</span>
+        @endif
         <p style="color:var(--muted); font-size:0.84rem; margin-top:6px; line-height:1.4;">{{ \Illuminate\Support\Str::limit($job->description ?? '', 120) }}</p>
         <div class="job-actions" style="margin-top:auto; display:flex; gap:8px">
             <a href="{{ route('candidate.jobs.show', $job->id) }}" class="btn primary sm flex-1">View job</a>

@@ -53,19 +53,34 @@ class RecruiterCandidateController extends Controller
     {
         $summary = $c->summary ?: 'Dedicated professional with experience in '.($c->category ?? 'my field').', seeking to contribute to a forward-thinking organization.'
             .($c->degree ? ' I hold a '.$c->degree.($c->major ? ' in '.$c->major : '').($c->institution ? ' from '.$c->institution : '').'.' : '');
+        $currentResultName = in_array($c->degree, ['SSC / Dakhil', 'HSC / Alim'], true)
+            ? 'GPA'
+            : (in_array($c->degree, ['Diploma', "Bachelor's", "Master's", 'PhD'], true) ? 'CGPA' : 'GPA / CGPA');
 
         $edus = collect([[
             'degree' => $c->degree, 'institution' => $c->institution, 'major' => $c->major,
-            'year' => $c->grad_year, 'result' => $c->cgpa ? 'CGPA: '.$c->cgpa : '',
+            'year' => $c->grad_year,
+            'result' => $c->cgpa !== null && $c->cgpa !== ''
+                ? $currentResultName.': '.$c->cgpa.($c->cgpa_scale ? ' / '.$c->cgpa_scale : '')
+                : '',
         ]])->filter(fn ($e) => filled($e['degree']) || filled($e['institution']))
-            ->concat(collect($c->educations ?? []))
+            ->concat(collect($c->educations ?? [])->map(function ($education) {
+                if (is_numeric($education['result'] ?? null) && filled($education['scale'] ?? null)) {
+                    $degree = $education['degree'] ?? null;
+                    $resultName = in_array($degree, ['SSC / Dakhil', 'HSC / Alim'], true)
+                        ? 'GPA'
+                        : (in_array($degree, ['Diploma', "Bachelor's", "Master's", 'PhD'], true) ? 'CGPA' : 'GPA / CGPA');
+                    $education['result'] = $resultName.': '.$education['result'].' / '.$education['scale'];
+                }
+                return $education;
+            }))
             ->sortByDesc(fn ($e) => (int) ($e['year'] ?? 0))->values()->all();
 
         return [
             'skills'  => $c->skills ?? [],
             'exps'    => $c->experiences ?? [],
             'projs'   => $c->projects ?? [],
-            'certs'   => collect(preg_split('/\r\n|\r|\n/', (string) $c->certifications))->map('trim')->filter()->values(),
+            'certs'   => \App\Support\CandidateCertifications::forDisplay($c),
             'links'   => collect(['LinkedIn' => $c->linkedin, 'GitHub' => $c->github, 'Portfolio' => $c->portfolio])->filter(),
             'contact' => collect([$c->phone, $c->email, $c->location])->filter()->all(),
             'role'    => collect([$c->category, $c->experience])->filter()->implode(' · '),

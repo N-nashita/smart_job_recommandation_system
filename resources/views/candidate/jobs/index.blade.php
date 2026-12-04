@@ -10,7 +10,7 @@
 <div class="page-head">
     <div class="acts">
         <a href="{{ route('candidate.profile.edit') }}" class="btn ghost sm">
-            <svg class="ic"><use href="#i-pin"/></svg> Edit profile
+            Edit profile
         </a>
     </div>
 </div>
@@ -29,8 +29,8 @@
             @endforeach
         </select>
         <select class="sel" name="location" aria-label="Location">
-            <option value="">All countries</option>
-            @foreach ($allCountries as $loc)
+            <option value="">All districts</option>
+            @foreach ($districts as $loc)
                 <option value="{{ $loc }}" {{ ($location ?? '') === $loc ? 'selected' : '' }}>{{ $loc }}</option>
             @endforeach
         </select>
@@ -83,6 +83,11 @@
                     {{ $company }}
                     @if ($verified)
                         <svg class="ic jc-ver"><use href="#i-shield"/></svg>
+                    @endif
+                    @if (!is_null($job->risk_score))
+                        <span class="jc-risk {{ $job->risk_level ?? 'low' }}">Fake risk score: {{ $job->risk_score }}%</span>
+                    @else
+                        <span class="jc-risk checking">Fake risk score: checking</span>
                     @endif
                 </div>
             </div>

@@ -33,8 +33,15 @@ class CandidateDashboardController extends Controller
         ];
 
         $recommended = JobPost::open()
-            ->where('is_suspicious', false)
             ->whereDoesntHave('applications', fn ($q) => $q->where('candidate_id', $c->id))
+            ->where(function ($q) {
+                $q->whereNull('risk_score')
+                  ->orWhere('risk_score', '<', 50);
+            })
+            ->where(function ($q) {
+                $q->whereNull('is_suspicious')
+                  ->orWhere('is_suspicious', false);
+            })
             ->with('recruiter')->get()
             ->map(fn ($j) => ['job' => $j, 'score' => $match->score($c, $j)])
             ->sortByDesc('score')
@@ -58,7 +65,9 @@ class CandidateDashboardController extends Controller
         ];
         $filled = 0;
         foreach ($fields as $f) {
-            $val = $c->{$f};
+            $val = $f === 'certifications'
+                ? (($c->certification_entries ?? []) ?: $c->certifications)
+                : $c->{$f};
             if ($val !== null && $val !== '' && $val !== false) {
                 $filled++;
             }

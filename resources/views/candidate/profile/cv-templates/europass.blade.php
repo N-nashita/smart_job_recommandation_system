@@ -12,9 +12,7 @@
             @endforeach
             </div>
         </div>
-        @if ($c->photo_url)
-            <img class="eu-photo" src="{{ $c->photo_url }}" alt="">
-        @endif
+        <img class="eu-photo" src="{{ $c->photo_url ?: '/images/default-avatar.svg' }}" alt="">
     </div>
 
     <section class="eu-sec">
@@ -97,13 +95,36 @@
         </section>
     @endif
 
+    @if (count($awards))
+        <section class="eu-sec">
+            <h3 class="eu-title">Awards &amp; Achievements</h3>
+            @foreach ($awards as $a)
+                <div class="eu-row">
+                    <div class="eu-label">{{ $a['year'] ?? '' }}</div>
+                    <div>
+                        <div class="eu-strong">{{ $a['title'] ?? '' }}</div>
+                        <div class="eu-sub">{{ $a['organization'] ?? '' }}</div>
+                        @if (!empty($a['description']))<div class="eu-text">{{ $a['description'] }}</div>@endif
+                        @if (!empty($a['proof_url']))<div class="eu-sub"><a href="{{ $a['proof_url'] }}" target="_blank" rel="noopener">Proof</a></div>@endif
+                    </div>
+                </div>
+            @endforeach
+        </section>
+    @endif
+
     @if ($certs->count())
         <section class="eu-sec">
             <h3 class="eu-title">Certifications</h3>
-            @foreach ($certs as $x)
+            @foreach ($certs as $cert)
                 <div class="eu-row">
-                    <div class="eu-label"></div>
-                    <div class="eu-strong">{{ $x }}</div>
+                    <div class="eu-label">{{ $cert['type_label'] }}</div>
+                    <div>
+                        <div class="eu-strong">{{ $cert['name'] }}</div>
+                        @if ($cert['display_details'])<div class="eu-text">{{ $cert['display_details'] }}</div>@endif
+                        @if ($cert['credential_url'])<a href="{{ $cert['credential_url'] }}" target="_blank" rel="noopener noreferrer">Credential</a>@endif
+                        @if ($cert['credential_id'])<div class="eu-text">Credential ID: {{ $cert['credential_id'] }}</div>@endif
+                        @if ($cert['certificate_url'])<a href="{{ $cert['certificate_url'] }}" target="_blank" rel="noopener noreferrer">View certificate</a>@endif
+                    </div>
                 </div>
             @endforeach
         </section>

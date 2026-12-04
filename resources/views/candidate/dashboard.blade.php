@@ -27,7 +27,7 @@
         </div>
         <div class="quick">
             <a href="{{ route('candidate.jobs') }}" class="btn primary sm"><svg class="ic"><use href="#i-brief"/></svg> Browse jobs</a>
-            <a href="{{ route('candidate.profile.edit') }}" class="btn ghost sm"><svg class="ic"><use href="#i-pin"/></svg> Edit profile</a>
+            <a href="{{ route('candidate.profile.edit') }}" class="btn ghost sm">Edit profile</a>
         </div>
     </div>
 
@@ -115,8 +115,13 @@
             <article class="cand reveal">
                 <div class="avatar {{ $colors[$job->id % 4] }}">{{ $ini }}</div>
                 <div>
-                    <div class="nm">{{ $job->title }}</div>
+                    <div class="nm"><a href="{{ route('candidate.jobs.show', $job->id) }}">{{ $job->title }}</a></div>
                     <div class="rl">{{ optional($job->recruiter)->company_name ?? '—' }} · {{ $job->location ?? '—' }}</div>
+                    @if (!is_null($job->risk_score))
+                        <span class="jc-risk {{ $job->risk_level ?? 'low' }}">Fake risk score: {{ $job->risk_score }}%</span>
+                    @else
+                        <span class="jc-risk checking">Fake risk score: checking</span>
+                    @endif
                 </div>
                 <div class="right">
                     <div class="match-score"><b>{{ $score }}</b>% match</div>

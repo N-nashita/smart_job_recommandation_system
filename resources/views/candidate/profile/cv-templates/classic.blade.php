@@ -1,11 +1,13 @@
 <div class="cv-sheet">
     <div class="cv-head">
         <div class="cv-avatar {{ $c->photo_url ? 'has-photo' : '' }}">
-            @if ($c->photo_url)<img src="{{ $c->photo_url }}" alt="">@else{{ \App\Support\CandidateInfo::initials($c) }}@endif
+            <img
+                src="{{ $c->photo_url ?: '/images/default-avatar.svg' }}"
+                alt="{{ $c->photo_url ? 'Profile photo' : 'Default profile avatar' }}"
+                onerror="this.onerror=null;this.src='/images/default-avatar.svg';this.alt='Default profile avatar'">
         </div>
         <div>
             <div class="cv-name">{{ $c->name }}</div>
-            <div class="cv-line">{{ $role }}</div>
             <div class="cv-line">{{ implode(' · ', $contact) }}</div>
         </div>
     </div>
@@ -48,6 +50,23 @@
                 </section>
             @endif
 
+            @if (count($awards))
+                <section class="cv-sec">
+                    <h3 class="cv-sec-title">Awards &amp; Achievements</h3>
+                    @foreach ($awards as $a)
+                        <div class="cv-item">
+                            <div class="cv-item-top">
+                                <b>{{ $a['title'] ?? '' }}</b>
+                                <span class="cv-right">{{ $a['year'] ?? '' }}</span>
+                            </div>
+                            <div class="cv-school">{{ $a['organization'] ?? '' }}</div>
+                            @if (!empty($a['description']))<div class="cv-detail">{{ $a['description'] }}</div>@endif
+                            @if (!empty($a['proof_url']))<a class="cv-right" href="{{ $a['proof_url'] }}" target="_blank" rel="noopener">Proof</a>@endif
+                        </div>
+                    @endforeach
+                </section>
+            @endif
+
             @if (count($edus))
                 <section class="cv-sec">
                     <h3 class="cv-sec-title">Education</h3>
@@ -67,7 +86,17 @@
             @if ($certs->count())
                 <section class="cv-sec">
                     <h3 class="cv-sec-title">Certifications</h3>
-                    <ul class="cv-list">@foreach ($certs as $x)<li>{{ $x }}</li>@endforeach</ul>
+                    <ul class="cv-list">
+                        @foreach ($certs as $cert)
+                            <li>
+                                <b>{{ $cert['name'] }}</b> <span>{{ $cert['type_label'] }}</span>
+                                @if ($cert['display_details'])<div class="cv-detail">{{ $cert['display_details'] }}</div>@endif
+                                @if ($cert['credential_url'])<a href="{{ $cert['credential_url'] }}" target="_blank" rel="noopener noreferrer">Credential</a>@endif
+                                @if ($cert['credential_id'])<div class="cv-detail">Credential ID: {{ $cert['credential_id'] }}</div>@endif
+                                @if ($cert['certificate_url'])<a href="{{ $cert['certificate_url'] }}" target="_blank" rel="noopener noreferrer">View certificate</a>@endif
+                            </li>
+                        @endforeach
+                    </ul>
                 </section>
             @endif
         </div>

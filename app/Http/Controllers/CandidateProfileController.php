@@ -23,9 +23,15 @@ class CandidateProfileController extends Controller
         $c = $request->user();
         $v = $request->validated();
 
-        // skills: "PHP, Laravel, MySQL" -> ['PHP','Laravel','MySQL']
-        $v['skills'] = collect(explode(',', $v['skills'] ?? ''))
-            ->map(fn ($s) => trim($s))->filter()->unique()->take(30)->values()->all();
+        $skillsSubmitted = $request->boolean('skills_present') || array_key_exists('skills', $v);
+        $v['skills'] = collect($skillsSubmitted ? ($v['skills'] ?? []) : ($c->skills ?? []))
+            ->flatMap(fn ($skill) => preg_split('/,/', (string) $skill))
+            ->map(fn ($skill) => trim($skill))
+            ->filter()
+            ->unique(fn ($skill) => mb_strtolower($skill))
+            ->take(30)
+            ->values()
+            ->all();
 
         // faka row baad dao
         $v['experiences'] = collect($v['experiences'] ?? [])
@@ -38,6 +44,17 @@ class CandidateProfileController extends Controller
 
         $v['educations'] = collect($v['educations'] ?? [])
             ->filter(fn ($e) => filled($e['degree'] ?? null) || filled($e['institution'] ?? null))
+            ->values()->all();
+
+        $v['awards'] = collect($v['awards'] ?? [])
+            ->filter(fn ($a) => filled($a['title'] ?? null) || filled($a['organization'] ?? null))
+            ->map(fn ($a) => [
+                'title'       => trim($a['title'] ?? ''),
+                'organization'=> trim($a['organization'] ?? ''),
+                'year'        => $a['year'] ?? null,
+                'description' => trim($a['description'] ?? ''),
+                'proof_url'   => $a['proof_url'] ?? null,
+            ])
             ->values()->all();
 
         // Photo upload / remove
@@ -60,23 +77,24 @@ class CandidateProfileController extends Controller
             'email'      => $v['email'],
             'phone'      => $v['phone'] ?? null,
             'category'   => $v['category'] ?? null,
-            'experience' => $v['experience'] ?? null,
             'degree'     => $v['degree'] ?? null,
             'institution'=> $v['institution'] ?? null,
             'major'      => $v['major'] ?? null,
             'grad_year'  => $v['grad_year'] ?? null,
             'cgpa'       => $v['cgpa'] ?? null,
+            'cgpa_scale' => $v['cgpa_scale'] ?? null,
             'summary'        => $v['summary'] ?? null,
             'location'       => $v['location'] ?? null,
             'linkedin'       => $v['linkedin'] ?? null,
             'github'         => $v['github'] ?? null,
             'portfolio'      => $v['portfolio'] ?? null,
             'languages'      => $v['languages'] ?? null,
-            'certifications' => $v['certifications'] ?? null,
+            'certs'          => $v['certs'],
             'skills'         => $v['skills'],
             'experiences'    => $v['experiences'],
             'projects'       => $v['projects'],
             'educations'     => $v['educations'],
+            'awards'         => $v['awards'],
             'photo'          => $v['photo'] ?? $c->photo,
         ]);
 
@@ -99,12 +117,36 @@ class CandidateProfileController extends Controller
         return view('candidate.profile.cv', compact('c', 'completeness', 'template'));
     }
 
+    public function password(Request $request)
+    {
+        $c = $request->user();
+        return view('candidate.profile.password', compact('c'));
+    }
+
+    public function passwordUpdate(Request $request)
+    {
+        $c = $request->user();
+
+        $request->validate([
+            'current_password' => ['required', function ($attr, $val, $fail) use ($c) {
+                if (! Hash::check($val, $c->password)) {
+                    $fail('Current password is incorrect.');
+                }
+            }],
+            'password'         => ['required', 'string', 'min:8', 'max:255', 'confirmed', 'different:current_password'],
+        ]);
+
+        $c->update(['password' => Hash::make($request->password)]);
+
+        return back()->with('success', 'Password changed successfully.');
+    }
+
     private function completeness(User $c): int
     {
         $fields = [
             'name', 'email', 'phone', 'category', 'experience',
             'degree', 'institution', 'major', 'grad_year', 'cgpa',
-            'summary', 'location', 'skills', 'languages', 'certifications',
+            'summary', 'location', 'skills', 'languages',
             'linkedin', 'github', 'portfolio',
         ];
         $filled = 0;

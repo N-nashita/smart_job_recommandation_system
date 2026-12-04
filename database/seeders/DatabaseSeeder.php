@@ -82,6 +82,8 @@ class DatabaseSeeder extends Seeder
         Notification::firstOrCreate(['user_id' => $c1->id, 'type' => 'profile_view', 'title' => 'Profile viewed'],
             ['body' => 'TechCorp Inc viewed your profile.']);
 
+        $this->call(FakeJobDemoSeeder::class);
+
         echo "Seeded: candidates, recruiter, jobs, applications, interviews, saved jobs, notifications.\n";
     }
 }

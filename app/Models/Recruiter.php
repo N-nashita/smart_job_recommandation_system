@@ -8,7 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 class Recruiter extends Authenticatable 
 {
     protected $fillable = ['name', 'job_title', 'email', 'phone', 'password', 'company_name',
-    'registration_no', 'website', 'industry', 'hq_location', 'verification_status', 'verified_at'];
+    'registration_no', 'website', 'industry', 'hq_location', 'verification_status', 'verified_at', 'is_admin'];
 
     protected $hidden = ['password'];
 

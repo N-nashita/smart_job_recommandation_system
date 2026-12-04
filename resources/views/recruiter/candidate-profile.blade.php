@@ -83,7 +83,20 @@
                 @if ($links->count())<h3>Links</h3><ul class="cplist">
                     @foreach ($links as $label => $url)<li><b>{{ $label }}:</b> <a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ preg_replace('#^https?://(www\.)?#', '', $url) }}</a></li>@endforeach</ul>@endif
                 @if ($c->languages)<h3 style="margin-top:16px">Languages</h3><p class="cpdesc">{{ $c->languages }}</p>@endif
-                @if ($certs->count())<h3 style="margin-top:16px">Certifications</h3><ul class="cplist">@foreach ($certs as $x)<li>{{ $x }}</li>@endforeach</ul>@endif
+                @if ($certs->count())
+                    <h3 style="margin-top:16px">Certifications & achievements</h3>
+                    <ul class="cplist">
+                        @foreach ($certs as $cert)
+                            <li>
+                                <b>{{ $cert['name'] }}</b> · {{ $cert['type_label'] }}
+                                @if ($cert['display_details'])<div>{{ $cert['display_details'] }}</div>@endif
+                                @if ($cert['credential_url'])<a href="{{ $cert['credential_url'] }}" target="_blank" rel="noopener noreferrer">Credential</a>@endif
+                                @if ($cert['credential_id'])<div>Credential ID: {{ $cert['credential_id'] }}</div>@endif
+                                @if ($cert['certificate_url'])<a href="{{ $cert['certificate_url'] }}" target="_blank" rel="noopener noreferrer">View certificate</a>@endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         @endif
     </div>

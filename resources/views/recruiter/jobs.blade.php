@@ -55,7 +55,7 @@
         const list = JOBS.filter(j => filter === 'all' || j.status === filter);
         $('#grid').innerHTML = list.length ? list.map(j => `
             <article class="glass job-card" data-id="${j.id}">
-                <div class="jt"><h3>${esc(j.title)}</h3><span class="st ${j.status === 'live' ? '' : j.status}">${STATUS[j.status]}</span></div>
+                <div class="jt"><h3>${esc(j.title)}</h3><span class="st ${j.status === 'live' ? '' : j.status}">${STATUS[j.status]}</span>${j.review_status === 'pending' ? '<span class="recruiter-risk-chip pending">Checking</span>' : j.risk_level === 'high' ? '<span class="recruiter-risk-chip high">High risk</span>' : j.risk_level === 'medium' ? '<span class="recruiter-risk-chip medium">Medium risk</span>' : ''}</div>
                 <p class="jm">${esc(j.loc)} · ${esc(j.type)} · ${esc(j.posted)}</p>
                 <div class="skills">${j.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div>
                 <div class="meter"><i style="width:${Math.min(100, Math.round(j.apps / j.goal * 100))}%"></i></div>

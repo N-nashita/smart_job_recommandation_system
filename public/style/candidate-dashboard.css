@@ -191,6 +191,7 @@ body.candidate section { padding: 0; margin: 0; }
 .topbar-left p#sub { color: var(--muted); font-size: .98rem; line-height: 1.5; margin: 6px 0 0; }
 .topbar p { color: var(--muted); margin-top: 4px; }
 .tp-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+.topbar-page-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
 .icon-btn {
     width: 44px; height: 44px; border-radius: 14px;
@@ -1340,4 +1341,136 @@ a.jc-title:hover { color: var(--accent-deep); }
 .topbar #sub {
     margin: 2px 0 0 !important;
     line-height: 1.4;
+}
+
+/* Fake job detection risk badges on candidate job cards */
+.jc-risk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-left: 8px;
+}
+.jc-risk.low {
+    background: #e7f7ee;
+    color: #1d6b3a;
+    border: 1px solid #b9e3c9;
+}
+.jc-risk.medium {
+    background: #fdf3e0;
+    color: #8a5a00;
+    border: 1px solid #f2cf8e;
+}
+.jc-risk.high {
+    background: #fdeeee;
+    color: #9d2222;
+    border: 1px solid #f2c2c2;
+}
+.jc-risk.checking {
+    background: #eef1f4;
+    color: #4a5968;
+    border: 1px solid #cbd4dd;
+}
+/* Report modal */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(2px);
+}
+.modal-card {
+    position: relative;
+    background: #fff;
+    border-radius: 14px;
+    width: min(440px, 92vw);
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+}
+.modal-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--ink);
+}
+.modal-head .btn.ghost.sm {
+    padding: 2px 8px;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+/* Verified/checked badge on candidate job cards */
+.jc-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #eef6fb;
+    color: #0b5ed6;
+    border: 1px solid #cde2f2;
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin-left: 6px;
+}
+
+/* Recruiter side risk chip */
+.recruiter-risk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.recruiter-risk-chip.low { background: #e7f7ee; color: #1d6b3a; border: 1px solid #b9e3c9; }
+.recruiter-risk-chip.medium { background: #fdf3e0; color: #8a5a00; border: 1px solid #f2cf8e; }
+.recruiter-risk-chip.high { background: #fdeeee; color: #9d2222; border: 1px solid #f2c2c2; }
+.recruiter-risk-chip.pending { background: #f3f0ff; color: #4f46e5; border: 1px solid #dcd6f7; }
+
+/* Profile photo container on edit page */
+.pf-photo-box {
+    width: 120px;
+    height: 120px;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    background: #fafafa;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.pf-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.pf-photo-box .avatar {
+    width: 100%;
+    height: 100%;
+    font-size: 2.5rem;
+    border-radius: 22px;
+    border: none;
 }
