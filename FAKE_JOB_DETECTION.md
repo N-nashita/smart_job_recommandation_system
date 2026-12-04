@@ -236,9 +236,30 @@ Recruiter can also update a job → re-triggers detection.
 4. Creates a `JobReport` with `status = 'pending'`
 5. **Auto-escalation**: when report count reaches `report_threshold` (default 3), a notification is sent to the recruiter
 
+### 6.5 Candidate Side — All Fake Job Detection Features
+
+| Feature | Where it appears | Behavior |
+|---------|-----------------|----------|
+| **Risk score chip on job cards** | `resources/views/candidate/jobs/index.blade.php` | Every open job card shows `Fake risk score: X%` (color-coded by risk level: low/medium/high) |
+| **"Checking" label** | Job cards + details page | If `risk_score` is null, shows `Fake risk score: checking` until detection runs |
+| **Risk score on details page** | `resources/views/candidate/jobs/show.blade.php` | Full job details page shows the risk score prominently with the match score |
+| **Dashboard recommendations** | `resources/views/candidate/dashboard.blade.php` | "Recommended for you" filters OUT jobs with `risk_score >= 50` or `is_suspicious = true`. Clicking a recommended job title opens the details page (`candidate.jobs.show`) |
+| **Salary display** | Job details page | Salary shown as `TK X – TK Y` (replaced Bangla `৳` symbol) |
+| **Job type filter includes Remote** | Jobs index page | Filter dropdown includes `Remote` alongside Full-time/Part-time/Contract/Internship |
+| **Location filter = Bangladesh districts** | Jobs index page | Location dropdown shows all 64 Bangladesh districts (from `config/jobsphere.php`) instead of all countries |
+| **Job report modal** | Job card + details page | Candidate can report a suspicious job with reason + optional note |
+| **Risk score in match score bar** | Job cards | Match score bar (0-100%) shown alongside risk score for each recommended job |
+
+**Risk chip color coding** (in `public/style/candidate-dashboard.css`):
+- `low` → green/teal
+- `medium` → amber/orange
+- `high` → crimson red (`#96171A`)
+
+**Important:** High-risk jobs are **never hidden** from candidates. The risk score is informational only — candidates see every open job and can decide for themselves whether to apply.
+
 ---
 
-## 7. Database Schema (Risk Columns)
+## 8. Database Schema (Risk Columns)
 
 Added to `job_posts` via migration `2026_12_13_000000_add_fake_job_detection_columns.php`:
 
@@ -256,7 +277,7 @@ New table `job_reports` for candidate reports.
 
 ---
 
-## 8. Admin Label Export for Retraining
+## 9. Admin Label Export for Retraining
 
 **Command:** `php artisan fakejob:export-labels --output=ml/data/admin_labels.csv`
 
@@ -269,7 +290,7 @@ Exports confirmed `JobReport` records (status = 'confirmed', reviewed_by not nul
 
 ---
 
-## 9. Environment Variables
+## 10. Environment Variables
 
 Add to `.env`:
 
@@ -284,7 +305,7 @@ FAKEJOB_REPORT_THRESHOLD=3
 
 ---
 
-## 10. Testing
+## 11. Testing
 
 ### 10.1 Laravel Feature Tests — `tests/Feature/FakeJobDetectionTest.php`
 
@@ -327,7 +348,7 @@ Needs trained model at `ml/artifacts/model.joblib`. Runs 10 real + 10 fake sampl
 
 ---
 
-## 11. Key Design Decisions
+## 12. Key Design Decisions
 
 | Decision | Rationale |
 |----------|-----------|
@@ -340,7 +361,7 @@ Needs trained model at `ml/artifacts/model.joblib`. Runs 10 real + 10 fake sampl
 
 ---
 
-## 12. Quick Start Summary
+## 13. Quick Start Summary
 
 ```powershell
 # 1. Start ML service
