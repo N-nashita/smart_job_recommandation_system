@@ -28,6 +28,11 @@
     <a href="{{ route('candidate.jobs') }}" class="btn ghost sm">
         <svg class="ic"><use href="#i-arrow-r"/></svg> Back to jobs
     </a>
+    @if (!is_null($job->risk_score))
+        <span class="jc-risk {{ $job->risk_level ?? 'low' }}">Fake risk score: {{ $job->risk_score }}%</span>
+    @else
+        <span class="jc-risk checking">Fake risk score: checking</span>
+    @endif
     <div class="tp-actions">
         @if (!$applied)
             <button class="btn primary apply-btn"
@@ -44,6 +49,40 @@
                 type="button">
             <svg class="ic"><use href="#i-heart"/></svg>
         </button>
+        <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.add('show')">
+            <svg class="ic" style="width:14px;height:14px"><use href="#i-alert"/></svg> Report
+        </button>
+    </div>
+</div>
+
+<!-- Report modal -->
+<div id="reportModal" class="modal" style="display:none">
+    <div class="modal-overlay" onclick="document.getElementById('reportModal').classList.remove('show')"></div>
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Report this job</h3>
+            <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.remove('show')">×</button>
+        </div>
+        <form method="POST" action="{{ route('candidate.jobs.report', $job->id) }}">
+            @csrf
+            <div class="f">
+                <label class="input-label">Reason</label>
+                <select name="reason" class="sel" required>
+                    <option value="asked_for_money">Asked for money / fee</option>
+                    <option value="fake_company">Fake company</option>
+                    <option value="wrong_info">Wrong or misleading info</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="f">
+                <label class="input-label">Details (optional)</label>
+                <textarea name="note" rows="3" placeholder="Tell us more..."></textarea>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px">
+                <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.remove('show')">Cancel</button>
+                <button class="btn danger sm" type="submit">Submit report</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -95,7 +134,7 @@
                 <div><span>Job type</span><b>{{ $job->type ?? '—' }}</b></div>
                 <div><span>Salary</span><b>
                     @if ($job->salary_min && $job->salary_max)
-                        {{ '$' . number_format($job->salary_min) }} – {{ '$' . number_format($job->salary_max) }}
+                        TK {{ number_format($job->salary_min) }} – TK {{ number_format($job->salary_max) }}
                     @else
                         Not disclosed
                     @endif

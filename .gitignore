@@ -22,3 +22,13 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Python / ML
+.venv/
+venv/
+ml/artifacts/
+ml/data/*.csv
+!ml/data/local_scams.csv
+__pycache__/
+*.pyc
+.env

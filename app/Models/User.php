@@ -28,6 +28,7 @@ class User extends Authenticatable
         'major',
         'grad_year',
         'cgpa',
+        'cgpa_scale',
 
         // CV fields
         'summary',
@@ -37,11 +38,13 @@ class User extends Authenticatable
         'portfolio',
         'languages',
         'certifications',
+        'certification_entries',
         'skills',
         'experiences',
         'projects',
         'cv_template',
         'educations',
+        'awards',
         'photo',
     ];
 
@@ -56,10 +59,13 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'cgpa' => 'decimal:2',
+            'cgpa_scale' => 'decimal:2',
             'skills' => 'array',
+            'certification_entries' => 'array',
             'experiences' => 'array',
             'projects' => 'array',
             'educations' => 'array',
+            'awards' => 'array',
         ];
     }
 
@@ -72,6 +78,6 @@ class User extends Authenticatable
 
     public function getPhotoUrlAttribute(): ?string
     {
-        return $this->photo ? asset('storage/'.$this->photo) : null;
+        return $this->photo ? '/storage/'.ltrim($this->photo, '/') : null;
     }
 }

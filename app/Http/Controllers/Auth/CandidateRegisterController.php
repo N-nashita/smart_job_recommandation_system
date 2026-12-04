@@ -23,13 +23,6 @@ class CandidateRegisterController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:20', 'unique:users,phone'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'category' => ['nullable', 'string', 'max:255'],
-            'experience' => ['nullable', 'string', 'max:30'],
-            'degree' => ['nullable', 'string', 'max:50'],
-            'institution' => ['nullable', 'string', 'max:255'],
-            'major' => ['nullable', 'string', 'max:255'],
-            'grad_year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
-            'cgpa' => ['nullable', 'numeric', 'min:0', 'max:9.99'],
         ]);
 
         $candidate = User::create([
@@ -37,13 +30,6 @@ class CandidateRegisterController extends Controller
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
-            'category' => $validated['category'] ?? null,
-            'experience' => $validated['experience'] ?? null,
-            'degree' => $validated['degree'] ?? null,
-            'institution' => $validated['institution'] ?? null,
-            'major' => $validated['major'] ?? null,
-            'grad_year' => $validated['grad_year'] ?? null,
-            'cgpa' => $validated['cgpa'] ?? null,
         ]);
 
         Auth::guard('web')->login($candidate);

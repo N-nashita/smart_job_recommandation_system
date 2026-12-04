@@ -6,7 +6,7 @@
         ['candidate.applications', 'Applications', 'i-users'],
         ['candidate.saved',     'Saved Jobs',  'i-heart'],
         ['candidate.interviews','Interviews',  'i-cal'],
-        ['candidate.profile.edit', 'Profile',   'i-pin'],
+        ['candidate.profile.edit', 'Profile',   'i-user'],
     ];
     $pendingApp = \App\Models\Application::where('candidate_id', $c->id)
         ->whereIn('status', ['new', 'reviewed', 'shortlisted'])->count();
@@ -30,19 +30,24 @@
         </a>
     @endforeach
 
+    <a class="nv" href="{{ route('candidate.password') }}" id="cand-password">
+        <svg class="ic"><use href="#i-lock"/></svg>
+        <span>Change password</span>
+    </a>
     <a class="nv" href="#" id="cand-logout">
         <svg class="ic"><use href="#i-logout"/></svg>
         <span>Log out</span>
     </a>
     <div class="grow"></div>
-
     <div class="co">
-        <div class="row">
-            <div class="avatar">{{ \App\Support\CandidateInfo::initials($c) }}</div>
-            <div>
-                <strong>{{ $c->name }}</strong>
-                <small>{{ $c->email }}</small>
+        <a href="{{ route('candidate.password') }}" class="acct">
+            <div class="row">
+                <div class="avatar mint" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></div>
+                <div>
+                    <strong>{{ $c->name }}</strong>
+                    <small>{{ $c->email }}</small>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
 </aside>

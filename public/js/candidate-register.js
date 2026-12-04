@@ -4,7 +4,6 @@
             const CSRF = document.querySelector('meta[name="csrf-token"]').content;
             const FIELDS = [
                 ['name', 'email', 'phone', 'password', 'password_confirmation'],
-                ['category', 'experience', 'degree', 'grad_year', 'institution', 'major', 'cgpa'],
                 ['agree']
             ];
 
@@ -24,19 +23,9 @@
             const RULES = {
                 name: v => v.trim().length < 2 ? 'Please enter your full name.' : '',
                 email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Enter a valid email address.',
-                phone: v => /^\+?[0-9\s\-()]{7,20}$/.test(v.trim()) ? '' : 'Enter a valid phone number.',
+                phone: v => /^\+880\s?[0-9]{10}$/.test(v.trim()) ? '' : 'Invalid phone number. Use +880 followed by your mobile number.',
                 password: v => v.length < 8 ? 'Use at least 8 characters.' : (!/[A-Za-z]/.test(v) || !/\d/.test(v)) ? 'Include at least one letter and one number.' : '',
                 password_confirmation: v => !v ? 'Please confirm your password.' : v !== el('password').value ? 'Passwords do not match.' : '',
-                category: v => v ? '' : 'Select a job category.',
-                experience: v => v ? '' : 'Select your experience.',
-                degree: v => v ? '' : 'Select your degree.',
-                grad_year: v => {
-                    const y = Number(v);
-                    return /^\d{4}$/.test(v.trim()) && y >= 1970 && y <= new Date().getFullYear() + 8 ? '' : 'Enter a valid year, e.g. 2026.';
-                },
-                institution: v => v.trim().length < 2 ? 'Enter your institution name.' : '',
-                major: v => v.trim().length < 2 ? 'Enter your department or major.' : '',
-                cgpa: v => !v.trim() || (Number(v) >= 0 && Number(v) <= 5) ? '' : 'Enter a valid CGPA (0 to 5).',
                 agree: c => c ? '' : 'You need to accept the terms to continue.'
             };
 
@@ -67,6 +56,40 @@
                 f.addEventListener('blur', () => { if (f.type !== 'checkbox' && f.value !== '') check(n); });
                 f.addEventListener(evt, () => { if (f.closest('.f').classList.contains('err')) check(n); });
             });
+
+            // Phone prefix: +880 shown as placeholder, auto-prefixed on input
+            const phoneInput = el('phone');
+            const PHONE_PREFIX = '+880 ';
+            if (phoneInput) {
+                phoneInput.addEventListener('input', () => {
+                    let v = phoneInput.value;
+                    if (!v.startsWith(PHONE_PREFIX)) {
+                        v = PHONE_PREFIX + v.replace(PHONE_PREFIX, '');
+                    }
+                    phoneInput.value = v;
+                    if (phoneInput.selectionStart < PHONE_PREFIX.length) {
+                        phoneInput.setSelectionRange(PHONE_PREFIX.length, PHONE_PREFIX.length);
+                    }
+                });
+                phoneInput.addEventListener('focus', () => {
+                    if (!phoneInput.value.startsWith(PHONE_PREFIX)) {
+                        phoneInput.value = PHONE_PREFIX + phoneInput.value;
+                    }
+                    if (phoneInput.selectionStart < PHONE_PREFIX.length) {
+                        phoneInput.setSelectionRange(PHONE_PREFIX.length, PHONE_PREFIX.length);
+                    }
+                });
+                phoneInput.addEventListener('keydown', (e) => {
+                    const start = phoneInput.selectionStart;
+                    const end = phoneInput.selectionEnd;
+                    if (e.key === 'Backspace' && start <= PHONE_PREFIX.length && start === end) {
+                        e.preventDefault();
+                    }
+                    if (e.key === 'Delete' && start === 0 && end === 0 && phoneInput.value.length <= PHONE_PREFIX.length) {
+                        e.preventDefault();
+                    }
+                });
+            }
 
             // password strength
             const meter = document.getElementById('meter');
@@ -100,10 +123,9 @@
                 const name = el('name').value.trim() || 'Your Name';
                 vAvatar.textContent = name.charAt(0).toUpperCase();
                 vName.textContent = name;
-                vSub.textContent = [el('category').value, el('experience').value].filter(Boolean).join(' · ') || 'Job category · Experience';
                 vSite.textContent = el('email').value.trim() || 'you@email.com';
             }
-            ['name', 'email', 'category', 'experience'].forEach(n => {
+            ['name', 'email'].forEach(n => {
                 el(n).addEventListener('input', updateCard);
                 el(n).addEventListener('change', updateCard);
             });
@@ -119,16 +141,15 @@
                 });
                 bars.forEach((b, j) => b.classList.toggle('full', j < i));
                 backBtn.hidden = i === 0;
-                nextBtn.hidden = i === 2;
-                submitBtn.hidden = i !== 2;
+                nextBtn.hidden = i === panels.length - 1;
+                submitBtn.hidden = i !== panels.length - 1;
                 banner.hidden = true;
-                if (i === 2) fillReview();
+                if (i === panels.length - 1) fillReview();
                 card.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
 
             function fillReview() {
-                const rows = [['Name', 'name'], ['Email', 'email'], ['Phone', 'phone'], ['Job category', 'category'], ['Experience', 'experience'],
-                ['Degree', 'degree'], ['Institution', 'institution'], ['Department', 'major'], ['Passing year', 'grad_year'], ['CGPA', 'cgpa']];
+                const rows = [['Name', 'name'], ['Email', 'email'], ['Phone', 'phone']];
                 const dl = document.getElementById('review');
                 dl.replaceChildren();
                 rows.forEach(([label, n]) => {
@@ -154,11 +175,12 @@
 
             form.addEventListener('submit', async e => {
                 e.preventDefault();
-                if (cur < 2) { nextBtn.click(); return; }
-                if (!validateStep(2)) return;
+                const reviewStep = panels.length - 1;
+                if (cur < reviewStep) { nextBtn.click(); return; }
+                if (!validateStep(reviewStep)) return;
 
                 const body = { agree: true, password: el('password').value, password_confirmation: el('password_confirmation').value };
-                ['name', 'email', 'phone', 'category', 'experience', 'degree', 'grad_year', 'institution', 'major', 'cgpa']
+                ['name', 'email', 'phone']
                     .forEach(n => { body[n] = el(n).value.trim(); });
                 body.phone = body.phone.trim();
 

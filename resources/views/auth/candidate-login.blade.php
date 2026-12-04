@@ -53,22 +53,21 @@
               data-action="{{ route('candidate.login.store') }}" novalidate>
             @csrf
 
-            <div class="f"><label for="email">Email</label>
-                <input id="email" name="email" type="email" autocomplete="username" placeholder="you@email.com">
-                <span class="msg-err"></span>
+            <div class="f {{ $errors->has('email') ? 'err' : '' }}"><label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="username" placeholder="you@email.com" value="{{ old('email') }}" required>
+                <span class="msg-err">@error('email'){{ $message }}@enderror</span>
             </div>
 
-            <div class="f"><label for="password">Password</label>
+            <div class="f {{ $errors->has('password') ? 'err' : '' }}"><label for="password">Password</label>
                 <div class="pw">
-                    <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password">
+                    <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
                     <button type="button" class="eye" id="eye" aria-label="Show password"><svg class="ic"><use href="#i-eye" /></svg></button>
                 </div>
-                <span class="msg-err"></span>
+                <span class="msg-err">@error('password'){{ $message }}@enderror</span>
             </div>
 
             <div class="row-between">
                 <label class="cb"><input type="checkbox" name="remember"> <span>Keep me logged in</span></label>
-                <a href="{{ route('password.request') }}" class="forgot">Forgot password?</a>
             </div>
 
             <div class="banner" id="banner" role="alert" hidden></div>
@@ -82,5 +81,17 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/candidate-login.js') }}"></script>
+<script>
+(() => {
+    const password = document.getElementById('password');
+    const eye = document.getElementById('eye');
+
+    eye.addEventListener('click', () => {
+        const show = password.type === 'password';
+        password.type = show ? 'text' : 'password';
+        eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        eye.querySelector('use').setAttribute('href', show ? '#i-eye-off' : '#i-eye');
+    });
+})();
+</script>
 @endpush

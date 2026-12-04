@@ -39,15 +39,17 @@ return new class extends Migration {
                 $t->timestamps();
             });
         }
-        Schema::create('focus_tasks', function (Blueprint $t) {
-            $t->id();
-            $t->foreignId('recruiter_id')->constrained('recruiters')->cascadeOnDelete();
-            $t->string('title', 140);
-            $t->string('note', 200)->nullable();
-            $t->boolean('done')->default(false);
-            $t->date('for_date');
-            $t->timestamps();
-        });
+        if (! Schema::hasTable('focus_tasks')) {
+            Schema::create('focus_tasks', function (Blueprint $t) {
+                $t->id();
+                $t->foreignId('recruiter_id')->constrained('recruiters')->cascadeOnDelete();
+                $t->string('title', 140);
+                $t->string('note', 200)->nullable();
+                $t->boolean('done')->default(false);
+                $t->date('for_date');
+                $t->timestamps();
+            });
+        }
     }
 
     public function down(): void

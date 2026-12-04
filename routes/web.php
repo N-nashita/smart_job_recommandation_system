@@ -84,12 +84,16 @@ Route::middleware(['auth', 'candidate'])->prefix('candidate')->name('candidate.'
     Route::post('/interviews/{interview}/accept', [CandidateInterviewsController::class, 'accept'])->name('interviews.accept');
     Route::post('/interviews/{interview}/reject', [CandidateInterviewsController::class, 'reject'])->name('interviews.reject');
 
+    Route::post('/jobs/{job}/report', [CandidateJobsController::class, 'report'])->name('jobs.report');
+
     Route::get('/notifications', [CandidateNotificationsController::class, 'index'])->name('notifications');
     Route::patch('/notifications/{notification}/read', [CandidateNotificationsController::class, 'read'])->name('notifications.read');
 
     Route::get('/profile', [CandidateProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [CandidateProfileController::class, 'update'])->name('profile.update');
     Route::get('/profile/cv', [CandidateProfileController::class, 'cv'])->name('profile.cv');
+    Route::get('/password', [CandidateProfileController::class, 'password'])->name('password');
+    Route::patch('/password', [CandidateProfileController::class, 'passwordUpdate'])->name('password.update');
 });
 
 /* ---------- Candidate (Breeze) ---------- */

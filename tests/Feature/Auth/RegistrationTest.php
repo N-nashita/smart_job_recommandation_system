@@ -11,14 +11,17 @@ class RegistrationTest extends TestCase
 
     public function test_registration_screen_can_be_rendered(): void
     {
-        $response = $this->get('/register');
+        $response = $this->get('/candidate/register');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertDontSee('name="category"', false)
+            ->assertDontSee('name="degree"', false)
+            ->assertDontSee('name="experience"', false);
     }
 
     public function test_new_users_can_register(): void
     {
-        $response = $this->post('/register', [
+        $response = $this->post('/candidate/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
@@ -26,6 +29,21 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('candidate.dashboard', absolute: false));
+        $this->assertDatabaseHas('users', [
+            'email' => 'test@example.com',
+            'category' => null,
+            'experience' => null,
+            'degree' => null,
+        ]);
+
+        $this->post('/logout');
+
+        $this->post('/candidate/login', [
+            'email' => 'test@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
     }
 }

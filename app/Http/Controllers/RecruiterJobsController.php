@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JobPost;
+use App\Jobs\CheckJobForFraud;
 use Illuminate\Http\Request;
 
 class RecruiterJobsController extends Controller
@@ -44,7 +45,9 @@ class RecruiterJobsController extends Controller
             'status' => $publish ? 'open' : 'draft', 'published_at' => $publish ? now() : null,
         ] + collect($v)->only(['title', 'location', 'type', 'salary_min', 'salary_max', 'description'])->all());
 
-        return response()->json(['ok' => true, 'job' => $this->row($job->loadCount(['applications as apps', 'applications as strong' => fn ($q) => $q->where('match_score', '>=', 85)]))]);
+        CheckJobForFraud::dispatchSync($job->id, notify: true);
+
+        return response()->json(['ok' => true, 'job' => $this->row($job->refresh()->loadCount(['applications as apps', 'applications as strong' => fn ($q) => $q->where('match_score', '>=', 85)]))]);
     }
 
     public function update(Request $request, JobPost $job)
@@ -55,7 +58,9 @@ class RecruiterJobsController extends Controller
         $skills = collect(explode(',', $v['skills'] ?? ''))->map('trim')->filter()->take(5)->values()->all();
         $job->update(['skills' => $skills] + collect($v)->only(['title', 'location', 'type', 'salary_min', 'salary_max', 'description'])->all());
 
-        return response()->json(['ok' => true, 'job' => $this->row($job->loadCount(['applications as apps', 'applications as strong' => fn ($q) => $q->where('match_score', '>=', 85)]))]);
+        CheckJobForFraud::dispatchSync($job->id, notify: true);
+
+        return response()->json(['ok' => true, 'job' => $this->row($job->refresh()->loadCount(['applications as apps', 'applications as strong' => fn ($q) => $q->where('match_score', '>=', 85)]))]);
     }
 
     public function destroy(Request $request, JobPost $job)
@@ -95,6 +100,8 @@ class RecruiterJobsController extends Controller
             'status' => self::TO_UI[$j->status] ?? 'draft', 'apps' => (int) ($j->apps ?? 0), 'strong' => (int) ($j->strong ?? 0),
             'posted' => $this->posted($j), 'goal' => 25, 'skills' => $j->skills ?? [],
             'desc' => (string) $j->description, 'smin' => $j->salary_min, 'smax' => $j->salary_max, 'raw_loc' => (string) $j->location,
+            'risk_level' => $j->risk_level ?? 'low', 'risk_score' => $j->risk_score ?? 0,
+            'review_status' => $j->review_status ?? 'approved',
         ];
     }
 }
