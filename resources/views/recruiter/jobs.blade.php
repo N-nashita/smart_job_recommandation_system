@@ -61,7 +61,7 @@
                 <div class="meter"><i style="width:${Math.min(100, Math.round(j.apps / j.goal * 100))}%"></i></div>
                 <div class="jf"><span><b>${j.apps}</b> applicants</span><span><b>${j.strong}</b> strong matches</span></div>
                 <div class="jact">
-                    <a class="btn ghost sm" href="/recruiter/applicants">View applicants</a>
+                    <a class="btn ghost sm" href="/recruiter/applicants?job=${j.id}">View applicants</a>                    
                     ${j.status === 'live' ? '<button class="btn ghost sm" data-a="close" type="button">Close</button>' : ''}
                     ${j.status === 'draft' ? '<button class="btn primary sm" data-a="publish" type="button">Publish</button>' : ''}
                     ${j.status === 'closed' ? '<button class="btn ghost sm" data-a="reopen" type="button">Reopen</button>' : ''}

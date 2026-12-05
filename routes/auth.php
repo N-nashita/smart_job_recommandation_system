@@ -29,19 +29,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/candidate/login', [CandidateLoginController::class, 'store'])
         ->name('candidate.login.store');
 
-    // Forgot password
-    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-        ->name('password.request');
-
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->name('password.email');
-
-    // Reset password
-    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-        ->name('password.reset');
-
-    Route::post('reset-password', [NewPasswordController::class, 'store'])
-        ->name('password.store');
 });
 
 // Authenticated routes

@@ -67,44 +67,50 @@
     </div>
 </section>
 
-<section class="cols">
-    <div class="glass card reveal">
-        <div class="card-head">
-            <div><h3>Top matches</h3><p class="sub">Best fits for your open roles</p></div>
-            <a href="{{ route('recruiter.applicants') }}" class="btn ghost sm">View all</a>
-        </div>
-        <div class="cands">
-            @forelse ($matches as $m)
-                @php($c = $m->candidate)
-                @php($ini = collect(explode(' ', trim($c->name)))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode(''))
-                <a class="cand" href="{{ route('recruiter.applicants') }}">
-                    <div class="avatar {{ $colors[$c->id % 4] }}">{{ $ini }}</div>
-                    <div>
-                        <div class="nm">{{ $c->name }}</div>
-                        <div class="rl">Applied for {{ $m->job->title }}</div>
-                    </div>
-                    <div class="right"><div class="ring" style="--p:{{ $m->match_score }}"><b>{{ $m->match_score }}</b></div>match</div>
-                </a>
-            @empty
-                <p class="sub empty-note">{{ $verified ? 'No applicants yet.' : 'Nothing to show until your company is verified.' }}</p>
-            @endforelse
-        </div>
+@php
+    $lanes = [
+        ['New',         ['new', 'reviewed']],
+        ['Shortlisted', ['shortlisted']],
+        ['Interview',   ['interview']],
+        ['Offer',       ['hired']],
+    ];
+    $apps = $verified
+        ? \App\Models\Application::whereHas('job', fn ($q) => $q->where('recruiter_id', $r->id))
+            ->with('candidate', 'job')->orderByDesc('match_score')->get()->filter(fn ($a) => $a->candidate)
+        : collect();
+@endphp
+
+<section class="glass card reveal">
+    <div class="card-head">
+        <div><h3>Hiring pipeline</h3><p class="sub">Where your applicants are right now</p></div>
+        <a href="{{ route('recruiter.applicants') }}" class="btn ghost sm">Open applicants</a>
     </div>
 
-    <div class="glass card reveal">
-        <div class="card-head" style="margin-bottom:14px">
-            <div><h3>Today's interviews</h3><p class="sub">{{ now()->setTimezone('Asia/Dhaka')->format('l j F') }}</p></div>
-            <a href="{{ route('recruiter.interviews') }}" class="btn ghost sm">Schedule</a>
+    @if ($apps->isEmpty())
+        <p class="sub empty-note">{{ $verified ? 'No applicants yet.' : 'Nothing to show until your company is verified.' }}</p>
+    @else
+        <div class="pipe">
+            @foreach ($lanes as [$label, $statuses])
+                @php($items = $apps->whereIn('status', $statuses))
+                <div class="lane">
+                    <h4>{{ $label }} <b>{{ $items->count() }}</b></h4>
+                    @forelse ($items->take(4) as $m)
+                        @php($c = $m->candidate)
+                        @php($ini = collect(explode(' ', trim($c->name)))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode(''))
+                        <a class="pc" href="{{ route('recruiter.applicants', ['job' => $m->job->id]) }}">
+                            <div class="avatar {{ $colors[$c->id % 4] }}">{{ $ini }}</div>
+                            <div class="t"><strong>{{ $c->name }}</strong><small>{{ $m->job->title }} · {{ (int) $m->match_score }}%</small></div>
+                        </a>
+                    @empty
+                        <div class="none">Nothing here yet</div>
+                    @endforelse
+                    @if ($items->count() > 4)
+                        <a href="{{ route('recruiter.applicants') }}" class="more">+{{ $items->count() - 4 }} more</a>
+                    @endif
+                </div>
+            @endforeach
         </div>
-        <ul class="tl">
-            @forelse ($interviews as $e)
-                <li><time>{{ $e->scheduled_at->setTimezone('Asia/Dhaka')->format('H:i') }}</time><span class="dot"></span>
-                    <div class="ev"><b>{{ $e->application->candidate->name }}</b><small>{{ trim(($e->round ?? '').' · '.($e->mode ?? ''), ' ·') }}</small></div></li>
-            @empty
-                <li class="empty-note sub">No interviews today.</li>
-            @endforelse
-        </ul>
-    </div>
+    @endif
 </section>
 
 <section class="glass card reveal">

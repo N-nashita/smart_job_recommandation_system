@@ -19,6 +19,8 @@ class RecruiterApplicantsController extends Controller
         $r = $request->user('recruiter');
         $people = collect();
         $titles = collect();
+        $jobs = collect();
+        $jobId = (int) $request->query('job');
 
         if ($r->verification_status === 'verified') {
             $people = Application::whereHas('job', fn ($q) => $q->where('recruiter_id', $r->id))
@@ -32,10 +34,9 @@ class RecruiterApplicantsController extends Controller
                 })
                 ->filter(fn ($a) => $a->candidate)
                 ->map(fn ($a) => $this->row($a))->values();
-            $titles = JobPost::where('recruiter_id', $r->id)->orderBy('title')->pluck('title')->unique()->values();
-        }
+                $jobs = JobPost::where('recruiter_id', $r->id)->orderBy('title')->get(['id', 'title']);        }
 
-        return view('recruiter.applicants', compact('people', 'titles'));
+        return view('recruiter.applicants', compact('people', 'jobs', 'jobId'));
     }
 
     public function stage(Request $request, Application $application)
@@ -86,6 +87,7 @@ class RecruiterApplicantsController extends Controller
             'n'   => CandidateInfo::name($u),
             'ini' => CandidateInfo::initials($u),
             'job' => $a->job->title,
+            'jid' => $a->job->id,
             't'   => $title,
             'loc' => CandidateInfo::location($u),
             'm'   => (int) $a->match_score,

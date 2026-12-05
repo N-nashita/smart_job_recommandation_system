@@ -81,7 +81,6 @@
 
                     <div class="row-between">
                         <label class="cb"><input type="checkbox" name="remember"> <span>Keep me logged in</span></label>
-                        <a href="{{ url('/recruiter/forgot-password') }}" class="forgot">Forgot password?</a>
                     </div>
 
                     <div class="banner" id="banner" role="alert" hidden></div>

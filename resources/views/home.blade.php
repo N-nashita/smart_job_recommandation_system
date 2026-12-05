@@ -16,7 +16,6 @@
             <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
             <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/></symbol>
             <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
-            <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
         </defs>
     </svg>
 
@@ -289,7 +288,7 @@
                 <div class="panel rec reveal">
                     <h3>For recruiters</h3>
                     <ol class="steps">
-                        <li>Verify your company via API.</li>
+                        <li>Verify your company.</li>
                         <li>Post a job in minutes.</li>
                         <li>View applicants with compatibility scores.</li>
                         <li>Call top candidates for interviews.</li>
@@ -353,27 +352,6 @@
             <span>Privacy · Terms · Contact</span>
         </div>
     </footer>
-
-    <!-- CHATBOT -->
-    <button id="chat-toggle" aria-label="Open chat">
-        <svg class="ic"><use href="#i-chat"/></svg>
-    </button>
-
-    <div id="chat-box" class="glass">
-        <div class="chat-head">
-            <strong>JobSphere Assistant</strong>
-            <small>Ask about applying, CVs, scores...</small>
-        </div>
-
-        <div id="chat-log">
-            <div class="msg bot">Hi! 👋 How can I help you today?</div>
-        </div>
-
-        <form id="chat-form">
-            <input id="chat-input" placeholder="Type a question..." autocomplete="off" maxlength="300">
-            <button type="submit">Send</button>
-        </form>
-    </div>
 
 @endsection
 
@@ -443,77 +421,6 @@
     }, { threshold: .12 });
 
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-
-    // Chatbot
-    const box = document.getElementById('chat-box');
-    const log = document.getElementById('chat-log');
-    const input = document.getElementById('chat-input');
-
-    document.getElementById('chat-toggle').onclick = () => box.classList.toggle('open');
-
-
-    // Local FAQ
-    const FAQ = [
-        [/apply|application/, 'Open a job and click Apply. Track it under My Applications.'],
-        [/cv|resume/, 'Your CV is auto-generated from your profile form. Edit the form to update it.'],
-        [/score|compatib|match/, 'The compatibility score compares your skills and interests with the job requirements.'],
-        [/interview|call/, 'Interview calls from recruiters appear on your profile.'],
-        [/verify|verification/, 'Recruiters are verified via their company API before posting.'],
-        [/fake|scam/, 'Every posting passes our fake-job detector. Report anything suspicious.']
-    ];
-
-    function localReply(msg) {
-        msg = msg.toLowerCase();
-
-        for (const [re, ans] of FAQ) {
-            if (re.test(msg)) return ans;
-        }
-
-        return "Sorry, I didn't get that. Try asking about applying, your CV, scores, or interviews.";
-    }
-
-    function add(text, who) {
-        const d = document.createElement('div');
-
-        d.className = 'msg ' + who;
-        d.textContent = text;
-
-        log.appendChild(d);
-        log.scrollTop = log.scrollHeight;
-    }
-
-    document.getElementById('chat-form').addEventListener('submit', async (e) => {
-
-        e.preventDefault();
-
-        const message = input.value.trim();
-
-        if (!message) return;
-
-        add(message, 'me');
-        input.value = '';
-
-        try {
-            const res = await fetch('/chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: JSON.stringify({ message })
-            });
-
-            if (!res.ok) throw new Error('no backend');
-
-            const data = await res.json();
-
-            add(data.reply || localReply(message), 'bot');
-
-        } catch (err) {
-            add(localReply(message), 'bot');
-        }
-    });
 
 @endverbatim
 </script>
