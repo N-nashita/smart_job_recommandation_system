@@ -98,13 +98,13 @@
     <div class="glass card reveal">
         <div class="card-head">
             <div>
-                <h3>Latest jobs</h3>
-                <p class="sub">The six latest open jobs you have not applied to yet.</p>
+                <h3>Recommended jobs</h3>
+                <p class="sub">Jobs matched to your profile, ranked by match score.</p>
             </div>
             <a href="{{ route('candidate.jobs') }}" class="btn ghost sm">View all jobs</a>
         </div>
         <div class="jobs-grid reveal">
-        @forelse ($latestJobs as $rec)
+        @forelse ($recommended as $rec)
             @php
                 $job   = $rec['job'];
                 $score = (int) $rec['score'];
