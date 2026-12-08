@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +16,7 @@ class MatchEngine
     public function breakdown($c, $job): array
     {
         $payload = [
-            'candidate'       => ['text' => $this->candidateText($c), 'skills' => $this->arr($c->skills), 'location' => (string) ($c->location ?? $c->city ?? '')],
+            'candidate'       => ['text' => $this->candidateText($c), 'skills' => $this->arr($c->skills), 'location' => (string) ($c->location ?? '')],
             'job'             => ['text' => trim($job->title.' '.$job->description.' '.implode(' ', $this->arr($job->skills))), 'skills' => $this->arr($job->skills), 'location' => (string) $job->location],
             'candidate_years' => $this->years($c),
             'job_years'       => $this->jobYears($job),
@@ -54,31 +55,78 @@ class MatchEngine
         return ['total' => $pc($t), 'semantic' => $pc($sem), 'skills' => $pc($sk), 'experience' => $pc($ex), 'location' => $pc($lo)];
     }
 
+    /** Skills can be ["PHP","Laravel"], [{"name":"PHP"}], JSON string or "PHP, Laravel". */
     private function arr($v): array
     {
         if (is_string($v)) $v = json_decode($v, true) ?: preg_split('/\s*,\s*/', $v);
-        return array_values(array_filter(array_map('strval', (array) $v)));
+        $out = [];
+        foreach ((array) $v as $i) {
+            if (is_array($i)) $i = $i['name'] ?? $i['skill'] ?? $i['title'] ?? '';
+            if (is_scalar($i) && trim((string) $i) !== '') $out[] = trim((string) $i);
+        }
+        return $out;
+    }
+
+    /** Pick the first non-empty scalar key from an array row. */
+    private function pick($row, array $keys): string
+    {
+        if (!is_array($row)) return is_scalar($row) ? (string) $row : '';
+        foreach ($keys as $k) {
+            if (isset($row[$k]) && is_scalar($row[$k]) && trim((string) $row[$k]) !== '') return trim((string) $row[$k]);
+        }
+        return '';
     }
 
     private function candidateText($c): string
     {
-        $parts = [$c->headline ?? '', $c->summary ?? $c->bio ?? '', implode(' ', $this->arr($c->skills))];
-        foreach ((array) ($c->experiences ?? []) as $e) $parts[] = ($e['title'] ?? $e['role'] ?? '').' '.($e['description'] ?? '');
-        foreach ((array) ($c->projects ?? []) as $p) $parts[] = ($p['title'] ?? $p['name'] ?? '').' '.($p['description'] ?? '');
-        return trim(implode(' ', array_filter($parts)));
+        $parts = [$c->category ?? '', $c->summary ?? '', $c->degree ?? '', $c->major ?? '', implode(' ', $this->arr($c->skills))];
+
+        foreach ((array) ($c->experiences ?? []) as $e) {
+            $parts[] = $this->pick($e, ['title', 'role', 'position']).' '.$this->pick($e, ['company', 'organization']).' '.$this->pick($e, ['description', 'details']);
+        }
+        foreach ((array) ($c->projects ?? []) as $p) {
+            $tech = is_array($p['tech'] ?? null) ? implode(' ', $p['tech']) : $this->pick($p, ['tech', 'technologies', 'stack']);
+            $parts[] = $this->pick($p, ['title', 'name']).' '.$this->pick($p, ['description']).' '.$tech;
+        }
+        foreach ((array) ($c->educations ?? []) as $ed) {
+            $parts[] = $this->pick($ed, ['degree']).' '.$this->pick($ed, ['major', 'field']);
+        }
+        foreach ((array) ($c->certification_entries ?? []) as $ce) {
+            $parts[] = $this->pick($ce, ['name', 'title']);
+        }
+
+        return trim(preg_replace('/\s+/', ' ', implode(' ', array_filter(array_map('trim', $parts)))));
     }
 
-    /** Rough total years from experiences[].start/end (year or date strings). */
+    /** Total years from experiences[].start/end; falls back to the `experience` column. */
     private function years($c): float
     {
-        $sum = 0;
+        $total = 0.0;
+
         foreach ((array) ($c->experiences ?? []) as $e) {
-            $s = (int) substr((string) ($e['start'] ?? $e['from'] ?? ''), 0, 4);
-            $en = strtolower((string) ($e['end'] ?? $e['to'] ?? ''));
-            $en = ($en === '' || str_contains($en, 'present')) ? (int) date('Y') : (int) substr($en, 0, 4);
-            if ($s > 1980 && $en >= $s) $sum += $en - $s;
+            $start = $this->pick($e, ['start', 'start_date', 'from']);
+            if ($start === '') continue;
+            $end = strtolower($this->pick($e, ['end', 'end_date', 'to']));
+            $ongoing = !empty($e['current']) || $end === '' || in_array($end, ['present', 'current', 'now'], true);
+
+            try {
+                $s  = Carbon::parse($start);
+                $en = $ongoing ? now() : Carbon::parse($end);
+                if ($en->greaterThan($s)) $total += $s->diffInDays($en) / 365.25;
+            } catch (\Throwable $ex) {
+                // plain year like "2021"
+                $sy = (int) substr($start, 0, 4);
+                $ey = $ongoing ? (int) date('Y') : (int) substr($end, 0, 4);
+                if ($sy > 1980 && $ey >= $sy) $total += $ey - $sy;
+            }
         }
-        return (float) $sum;
+
+        // fallback: scalar `experience` column ("2", "2 years", "1.5")
+        if ($total <= 0 && isset($c->experience) && $c->experience !== '') {
+            if (preg_match('/\d+(\.\d+)?/', (string) $c->experience, $m)) $total = (float) $m[0];
+        }
+
+        return round(min($total, 50), 1);
     }
 
     private function jobYears($job): ?float

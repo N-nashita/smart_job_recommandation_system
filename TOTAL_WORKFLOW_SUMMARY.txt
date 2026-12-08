@@ -1,0 +1,59 @@
+SMART JOB SYSTEM — WORKFLOW SUMMARY
+
+CANDIDATE WORKFLOW
+
+1. Register, sign in, and complete a profile with contact details, job
+   preferences, skills, education, and experience.
+2. Browse and filter open jobs. Job listings show match scores and fake-job
+   risk scores. Matching compares skills, profile/job text, experience, and
+   location.
+3. View job details, save jobs, or apply. The system prevents duplicate
+   applications and stores a match score with each application.
+4. Track applications, respond to interview invitations, and manage
+   notifications. Candidates can also generate a printable CV.
+5. Dashboard recommendations show up to six matching, unapplied jobs, while
+   filtering out jobs with risk scores of 50+ or marked suspicious.
+
+FAKE JOB DETECTION — COMPONENTS AND FLOW
+
+Components used:
+- Python stack: scikit-learn, pandas, NumPy, joblib; FastAPI serves the
+  detector, and Uvicorn runs the API.
+- ML: TF-IDF text features plus engineered signals (description length,
+  URLs, emails, scam keywords, company profile/logo, and formatting).
+  Logistic Regression is the default; calibrated Linear SVC and Random
+  Forest are also supported.
+- Data: job-posting datasets such as EMSCAD, supplemented with local
+  Bangladesh scam examples.
+- Rules: checks for fee requests, unrealistic earnings, WhatsApp/Telegram,
+  free email domains, missing websites, short descriptions, suspicious
+  formatting, unverified recruiters, and visa/abroad claims.
+- Laravel: synchronous detection job, HTTP integration with API-key auth,
+  stored risk details, and PHP fallback rules if the API is unavailable.
+- Candidate reports: reports can trigger recruiter notification; confirmed
+  labels can be exported for model training.
+
+1. When a recruiter creates or updates a job, Laravel runs detection
+   synchronously and sends job/company information to the FastAPI service.
+2. Detection combines a machine-learning score with scam-pattern rules
+   (such as fee requests, unrealistic earnings, messaging-app-only contact,
+   free email domains, and unverified recruiters). The API blends ML and
+   rules 60/40; if the model is unavailable, it uses rules only.
+3. If the API cannot be reached, Laravel logs the issue and uses PHP fallback
+   rules. The system stores a 0-100 risk score, risk level, reasons, and
+   model/check information, then notifies the recruiter.
+4. Candidates see risk information on job listings and details. High-risk
+   jobs are not hidden or automatically blocked; the score is a warning, not
+   proof of fraud.
+5. Candidates can report jobs with a reason and optional note. At the
+   configured threshold (default 3 pending reports), the recruiter is
+   notified. Confirmed reports can be exported and used as training data.
+
+END TO END
+
+Candidate completes profile -> discovers and matches jobs -> applies and
+tracks progress -> reports suspicious listings when needed.
+
+Recruiter posts/updates job -> detection scores it -> risk details are saved
+and shown -> candidate reports can inform recruiter follow-up and future
+model training.

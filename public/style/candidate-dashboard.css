@@ -1377,6 +1377,8 @@ a.jc-title:hover { color: var(--accent-deep); }
     border: 1px solid #cbd4dd;
 }
 /* Report modal */
+#reportModal { display: none; }
+#reportModal.open { display: flex; }
 .modal {
     position: fixed;
     inset: 0;

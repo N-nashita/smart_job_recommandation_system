@@ -895,3 +895,86 @@ body.app section[hidden],
 .card[hidden] {
     display: none !important;
 }
+/* Today's focus: task rows */
+.tasks + .tasks { margin-top: 8px; }
+.tasks li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--line);
+    transition: 0.2s;
+}
+.tasks li:hover { background: #fff; }
+.tasks li label {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.tasks li label:hover { background: none; }
+
+/* suggested items: text left, arrow right */
+.auto-item {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    color: inherit;
+    font-size: 0.92rem;
+}
+.auto-item small { display: block; color: var(--muted); font-size: 0.78rem; }
+.auto-item b { color: var(--accent); transition: transform 0.2s; }
+.auto-item:hover b { transform: translateX(3px); }
+
+/* remove (×) button */
+.tasks form.x { margin: 0 10px 0 0; flex: none; }
+.tasks form.x button {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: 0.2s;
+}
+.tasks form.x button:hover { background: var(--blush); color: #a65a40; }
+
+/* add task row */
+.addtask { display: flex; gap: 10px; margin-top: 14px; }
+.addtask input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.8);
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--ink);
+    outline: 0;
+    transition: 0.2s;
+}
+.addtask input:focus { border-color: var(--accent); background: #fff; }
+.addtask .btn {
+    background: linear-gradient(135deg, #0f6652, #0a4a3b);
+    color: #fff;
+    border: 0;
+}
+.pc { color: inherit; text-decoration: none; }
+.pc .t { min-width: 0; display: grid; }
+.pc .t strong { font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc .t small { color: var(--muted); font-size: 0.74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc:hover { border-color: var(--accent); }
+.lane .none { color: var(--muted); font-size: 0.8rem; padding: 6px 2px; }
+.lane .more { display: block; font-size: 0.78rem; color: var(--accent-deep); padding: 4px 2px; }

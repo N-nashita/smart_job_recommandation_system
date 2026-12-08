@@ -15,7 +15,7 @@
         <section class="glass tools">
             <div class="row">
                 <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search by name, skill or city" aria-label="Search applicants"></label>
-                <select class="sel" id="job" aria-label="Role"><option value="">All roles</option>@foreach ($titles as $t)<option>{{ $t }}</option>@endforeach</select>
+                <select class="sel" id="job" aria-label="Role"><option value="">All roles</option>@foreach ($jobs as $j)<option value="{{ $j->id }}" @selected($jobId === $j->id)>{{ $j->title }}</option>@endforeach</select>
                 <select class="sel" id="min" aria-label="Minimum match"><option value="0">Any match</option><option value="90">90% and above</option><option value="80">80% and above</option></select>
                 <select class="sel" id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest first</option><option value="upd">Recently updated</option></select>
             </div>
@@ -51,7 +51,7 @@
 @endsection
 
 @push('scripts')
-<script>const PEOPLE = @json($people);</script>
+<script>const PEOPLE = @json($people); const JOBID = @json($jobId ?: '');</script>
 <script>
 @verbatim
 (() => {
@@ -61,20 +61,21 @@
 
     const people = PEOPLE;
     const slotsList = ['10:00', '11:30', '14:00', '15:30', '16:30', '17:30'];
-    const f = { q: '', job: '', min: 0, sort: 'match', upd: false, stage: 'all', view: 'list' };
+    const f = { q: '', job: String(JOBID || ''), min: 0, sort: 'match', upd: false, stage: 'all', view: 'list' };    
     let selId = people[0] ? people[0].id : null, slot = null;
 
     const ini = p => p.ini;
     const get = id => people.find(p => p.id === id);
 
     function filtered(ignoreStage) {
-        const q = f.q.toLowerCase();
+        const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
         return people.filter(p => {
-            if (f.job && p.job !== f.job) return false;
+            if (f.job && String(p.jid) !== f.job) return false;
             if (p.m < f.min) return false;
             if (f.upd && !p.up) return false;
             if (!ignoreStage && f.stage !== 'all' && p.st !== f.stage) return false;
-            return !q || (p.n + ' ' + p.loc + ' ' + p.t + ' ' + p.sk.join(' ')).toLowerCase().includes(q);
+            const hay = [p.n, p.loc, p.t, p.job, ...(Array.isArray(p.sk) ? p.sk : [p.sk])].join(' ').toLowerCase();
+            return words.every(w => hay.includes(w));
         }).sort((a, b) => f.sort === 'match' ? b.m - a.m : f.sort === 'new' ? a.ago - b.ago : (b.up - a.up) || (a.ago - b.ago));
     }
 
