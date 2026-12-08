@@ -32,26 +32,16 @@ class CandidateDashboardController extends Controller
                 ->where('type', 'profile_view')->count(),
         ];
 
-        $recommended = JobPost::open()
+        $latestJobs = JobPost::open()
             ->whereDoesntHave('applications', fn ($q) => $q->where('candidate_id', $c->id))
-            ->where(function ($q) {
-                $q->whereNull('risk_score')
-                  ->orWhere('risk_score', '<', 50);
-            })
-            ->where(function ($q) {
-                $q->whereNull('is_suspicious')
-                  ->orWhere('is_suspicious', false);
-            })
-            ->with('recruiter')->get()
+            ->with('recruiter')->latest()->take(6)->get()
             ->map(fn ($j) => ['job' => $j, 'score' => $match->score($c, $j)])
-            ->sortByDesc('score')
-            ->take(6)
             ->values();
 
         $completeness = $this->completeness($c);
 
         return view('candidate.dashboard', compact(
-            'stats', 'applications', 'interviews', 'recommended', 'completeness'
+            'stats', 'applications', 'interviews', 'latestJobs', 'completeness'
         ));
     }
 

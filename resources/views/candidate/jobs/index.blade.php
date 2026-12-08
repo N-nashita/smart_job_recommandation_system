@@ -36,9 +36,13 @@
         </select>
         <select class="sel" name="type" aria-label="Job type">
             <option value="">All types</option>
-            @foreach ($types as $t)
-                <option value="{{ $t }}" {{ ($type ?? '') === $t ? 'selected' : '' }}>{{ $t }}</option>
+            @foreach ($types as $jobType)
+                <option value="{{ $jobType }}" {{ ($type ?? '') === $jobType ? 'selected' : '' }}>{{ $jobType }}</option>
             @endforeach
+        </select>
+        <select class="sel" name="sort" aria-label="Sort jobs">
+            <option value="latest" {{ $sort === 'latest' ? 'selected' : '' }}>Latest</option>
+            <option value="match_score" {{ $sort === 'match_score' ? 'selected' : '' }}>Matching score</option>
         </select>
         <button class="btn primary sm" type="submit">Search</button>
         <a href="{{ route('candidate.jobs') }}" class="btn ghost sm">Reset</a>

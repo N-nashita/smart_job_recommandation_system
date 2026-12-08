@@ -8,6 +8,7 @@ use App\Models\Notification;
 use App\Models\JobReport;
 use App\Models\User;
 use App\Services\MatchScoreService;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 
 class CandidateJobsController extends Controller
@@ -26,7 +27,9 @@ class CandidateJobsController extends Controller
             $query->where(function ($qry) use ($q) {
                 $qry->where('title', 'like', "%{$q}%")
                     ->orWhere('location', 'like', "%{$q}%")
-                    ->orWhere('description', 'like', "%{$q}%");
+                    ->orWhere('description', 'like', "%{$q}%")
+                    ->orWhereHas('recruiter', fn ($recruiter) => $recruiter
+                        ->where('company_name', 'like', "%{$q}%"));
             });
         }
 
@@ -42,25 +45,61 @@ class CandidateJobsController extends Controller
 
         $category = $request->string('category')->trim()->toString();
         if ($category) {
-            $query->where('skills', 'like', "%{$category}%");
+            $query->whereJsonContains('skills', $category);
         }
 
-        $jobs = $query->latest()->paginate(12)->withQueryString();
+        $sort = $request->validate([
+            'sort' => 'nullable|in:latest,match_score',
+        ])['sort'] ?? 'latest';
 
-        $jobs->getCollection()->transform(fn ($j) => [
-            'job'   => $j,
-            'score' => $match->score($c, $j),
-            'applied' => in_array($j->id, $appliedJobIds, true),
-            'saved'   => in_array($j->id, $savedJobIds, true),
-        ]);
+        if ($sort === 'match_score') {
+            $ranked = $query->latest()->get()
+                ->map(fn ($job) => ['job' => $job, 'score' => $match->score($c, $job)])
+                ->sort(function ($left, $right) {
+                    $scoreOrder = $right['score'] <=> $left['score'];
+                    if ($scoreOrder !== 0) {
+                        return $scoreOrder;
+                    }
+
+                    $dateOrder = $right['job']->created_at->getTimestamp()
+                        <=> $left['job']->created_at->getTimestamp();
+
+                    return $dateOrder !== 0
+                        ? $dateOrder
+                        : $right['job']->id <=> $left['job']->id;
+                })
+                ->values();
+
+            $page = LengthAwarePaginator::resolveCurrentPage();
+            $items = $ranked->forPage($page, 12)->map(fn ($item) => $item + [
+                'applied' => in_array($item['job']->id, $appliedJobIds, true),
+                'saved' => in_array($item['job']->id, $savedJobIds, true),
+            ])->values();
+
+            $jobs = new LengthAwarePaginator(
+                $items,
+                $ranked->count(),
+                12,
+                $page,
+                ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()]
+            );
+        } else {
+            $jobs = $query->latest()->paginate(12)->withQueryString();
+            $jobs->getCollection()->transform(fn ($job) => [
+                'job' => $job,
+                'score' => $match->score($c, $job),
+                'applied' => in_array($job->id, $appliedJobIds, true),
+                'saved' => in_array($job->id, $savedJobIds, true),
+            ]);
+        }
 
         $locations = JobPost::open()->distinct()->pluck('location');
         $districts = config('jobsphere.districts');
-        $types     = ['Full-time', 'Part-time', 'Contract', 'Internship', 'Remote'];
+        $types = ['Full-time', 'Part-time', 'Contract', 'Internship', 'Remote'];
         $categories = ['Software Development','Web Development','Mobile Development','Frontend Development','Backend Development','Full Stack Development','DevOps','Data Science','Data Engineering','Data Analysis','Machine Learning','AI & ML','Cybersecurity','Cloud Computing','Database Administration','Network Engineering','Quality Assurance','UI/UX Design','Graphic Design','Product Design','Product Management','Project Management','Marketing','Digital Marketing','Content Marketing','SEO','Social Media Marketing','Sales','Business Development','Account Management','Human Resources','Recruitment','Finance','Accounting','Investment','Business Analysis','Operations','Supply Chain','Logistics','Customer Support','Customer Success','Healthcare','Medical','Nursing','Pharmacy','Biotechnology','Research','Science','Engineering','Mechanical Engineering','Electrical Engineering','Civil Engineering','Chemical Engineering','Architecture','Construction','Real Estate','Education','Teaching','Training','Legal','Law','Compliance','Administration','Office Management','Executive','Hospitality','Tourism','Travel','Food & Beverage','Retail','E-commerce','Transportation','Automotive','Aviation','Maritime','Agriculture','Manufacturing','Media','Journalism','Publishing','Broadcasting','Film','Video Production','Animation','Music','Performing Arts','Sports','Fitness','Wellness','Beauty','Fashion','Non-profit','Government','Public Relations','Communications','Writing','Editing','Translation','Language','Religion','Other'];
 
         return view('candidate.jobs.index', compact(
-            'jobs', 'q', 'location', 'type', 'category',
+            'jobs', 'q', 'location', 'type', 'category', 'sort',
             'locations', 'districts', 'types', 'categories'
         ));
     }

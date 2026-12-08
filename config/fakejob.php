@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'api_url' => env('FAKEJOB_API_URL', 'http://localhost:8001'),
+    'api_url' => env('FAKEJOB_API_URL', 'http://127.0.0.1:8002'),
 
     'api_key' => env('FAKEJOB_API_KEY', 'dev-key-change-me'),
 

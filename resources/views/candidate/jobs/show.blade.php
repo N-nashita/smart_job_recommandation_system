@@ -49,19 +49,19 @@
                 type="button">
             <svg class="ic"><use href="#i-heart"/></svg>
         </button>
-        <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.add('show')">
+        <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.add('open')">
             <svg class="ic" style="width:14px;height:14px"><use href="#i-alert"/></svg> Report
         </button>
     </div>
 </div>
 
 <!-- Report modal -->
-<div id="reportModal" class="modal" style="display:none">
-    <div class="modal-overlay" onclick="document.getElementById('reportModal').classList.remove('show')"></div>
+<div id="reportModal" class="modal">
+    <div class="modal-overlay" onclick="document.getElementById('reportModal').classList.remove('open')"></div>
     <div class="modal-card">
         <div class="modal-head">
             <h3>Report this job</h3>
-            <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.remove('show')">×</button>
+            <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.remove('open')">×</button>
         </div>
         <form method="POST" action="{{ route('candidate.jobs.report', $job->id) }}">
             @csrf
@@ -79,7 +79,7 @@
                 <textarea name="note" rows="3" placeholder="Tell us more..."></textarea>
             </div>
             <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px">
-                <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.remove('show')">Cancel</button>
+                <button class="btn ghost sm" type="button" onclick="document.getElementById('reportModal').classList.remove('open')">Cancel</button>
                 <button class="btn danger sm" type="submit">Submit report</button>
             </div>
         </form>
